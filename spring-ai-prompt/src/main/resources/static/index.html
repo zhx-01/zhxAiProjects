@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>企业 IT 服务台</title>
+    <link rel="stylesheet" href="itdesk.css">
+    <script src="itdesk.js" defer></script>
+</head>
+<body>
+    <div class="desk">
+        <header class="desk-header">
+            <span class="brand-mark" aria-hidden="true">IT</span>
+            <h1>企业 IT 服务台</h1>
+        </header>
+        <div class="desk-layout">
+            <aside class="role-rail" aria-labelledby="role-heading">
+                <h2 id="role-heading">支持角色</h2>
+                <div class="role-list" role="group" aria-labelledby="role-heading">
+                    <button class="role" type="button" data-role="triage" aria-pressed="false">
+                        <span class="role-icon" aria-hidden="true">≡</span>
+                        <span><strong>报障受理</strong><small>确认现象，梳理下一步</small></span>
+                    </button>
+                    <button class="role" type="button" data-role="network" aria-pressed="true">
+                        <span class="role-icon" aria-hidden="true">≋</span>
+                        <span><strong>网络排障</strong><small>办公网络与 VPN</small></span>
+                    </button>
+                    <button class="role" type="button" data-role="account" aria-pressed="false">
+                        <span class="role-icon" aria-hidden="true">◎</span>
+                        <span><strong>账号支持</strong><small>登录失败与账号锁定</small></span>
+                    </button>
+                </div>
+                <div class="prompt-choice">
+                    <button class="role" type="button" data-role="prompt" aria-pressed="false">
+                        <span class="role-icon" aria-hidden="true">±</span>
+                        <span><strong>提示词对照</strong><small>零样本与单样本</small></span>
+                    </button>
+                </div>
+            </aside>
+
+            <main class="chat">
+                <header class="chat-header">
+                    <div>
+                        <h2 id="chat-title">网络排障</h2>
+                        <p id="chat-description">办公网络与 VPN 故障排查</p>
+                    </div>
+                    <fieldset class="segments">
+                        <legend class="sr-only">回复方式</legend>
+                        <label><input type="radio" name="mode" value="sync"><span>同步</span></label>
+                        <label><input type="radio" name="mode" value="stream" checked><span>流式 SSE</span></label>
+                    </fieldset>
+                </header>
+                <div class="prompt-settings" id="prompt-settings" hidden>
+                    <span aria-hidden="true">提示词版本</span>
+                    <fieldset class="segments">
+                        <legend class="sr-only">提示词版本</legend>
+                        <label><input type="radio" name="version" value="v1"><span>零样本 v1</span></label>
+                        <label><input type="radio" name="version" value="v2" checked><span>单样本 v2</span></label>
+                    </fieldset>
+                </div>
+
+                <section class="conversation" aria-label="对话记录" id="conversation">
+                    <div class="welcome" id="welcome">
+                        <span class="assistant-mark" aria-hidden="true">IT</span>
+                        <div>
+                            <h3>你遇到了什么 IT 问题？</h3>
+                            <p>描述设备、发生时间和脱敏后的报错，可以帮助定位问题。</p>
+                        </div>
+                    </div>
+                </section>
+
+                <form class="composer" id="composer">
+                    <button class="example" type="button" id="example" aria-label="填入示例问题：VPN 连上后无法访问内网">
+                        <span aria-hidden="true">↳</span> <span id="example-text">VPN 连上后无法访问内网</span>
+                    </button>
+                    <div class="input-row">
+                        <label class="sr-only" for="message">描述你遇到的问题</label>
+                        <textarea id="message" rows="2" maxlength="2000" required placeholder="描述你遇到的问题…"></textarea>
+                        <button class="send" id="send" type="submit"><span id="send-label">发送</span> <span aria-hidden="true">↑</span></button>
+                    </div>
+                    <p class="composer-help">请勿输入密码、验证码或密钥。</p>
+                    <p class="sr-only" id="chat-status" role="status"></p>
+                </form>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
