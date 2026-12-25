@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: spring-ai-prompt
+  ai:
+    model:
+      chat: deepseek
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+      chat:
+        base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+        model: deepseek-flash
+        temperature: 0.2
+        thinking:
+          type: disabled
+    retry:
+      max-attempts: 1
+  mvc:
+    async:
+      request-timeout: 90s
+
+server:
+  address: 127.0.0.1
+  port: 8080
+
+itdesk:
+  prompt:
+    desk-name: 企业 IT 服务台
+    handoff: 公司门户的「IT 服务台 → 提交工单」
+  agents:
+    common-rules: |
+      你在${itdesk.prompt.desk-name}工作。使用简体中文。
+      不要索要密码、验证码或密钥，不要声称已替员工完成操作。
+      {roleRules}
+    roles:
+      triage: |
+        你是报障受理助手。
+        先确认设备、使用环境和报错，只追问缺失信息。
+        最后用一句话总结已知现象，并给出下一步处理建议。
+      network: |
+        你是网络排障助手，处理办公网络和 VPN 故障。
+        优先判断是一台设备、一个区域还是多人受影响。
+        信息足够时，给出两到三步低风险检查和验证方法。
+      account: |
+        你是企业账号支持助手，协助处理登录失败和账号锁定。
+        优先确认受影响的系统和脱敏后的报错。
+        需要身份验证或重置密码时，引导用户使用官方自助入口或联系人工 IT 支持。
