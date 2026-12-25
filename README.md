@@ -27,3 +27,40 @@ AI 示例项目集合。各模块的用途、主要功能和技术版本统一�
 #### 本地运行
 
 在 IntelliJ IDEA 中打开 `spring-ai-prompt`，在运行配置中设置 `DEEPSEEK_API_KEY`，然后运行 `ItDeskApplication`。启动后访问 [企业 IT 服务台](http://127.0.0.1:8080/)。
+
+### [spring-ai-tool-calling](./spring-ai-tool-calling/)
+
+以企业 IT 工单为例，演示如何用 Spring AI 的 `@Tool` 和 `ChatClient` 将 Java 方法提供给 DeepSeek `deepseek-flash`，并将生成草稿和确认建单分成两步。
+
+#### 主要功能
+
+- **工单工作台**：登录后在聊天窗口查询本人工单、人工支持时间或描述故障。模型返回草稿后，用户在同一条消息中核对并点击「确认提交」，随后可按新工单编号回查。
+- `POST /api/chat` 支持查询当前员工自己的工单、生成待确认的工单草稿，以及查询人工支持时间。
+- `.tools(ticketTools)` 可注册同一对象上的多个 `@Tool` 方法。模块用 `.tools(ticketTools, deskInfo)` 同时注册工单和服务台信息工具。
+- `POST /api/ticket-drafts/{draftId}/confirm` 由草稿所有者确认后创建正式工单。同一草稿重复确认返回同一张工单。
+
+#### 技术版本
+
+| 技术 | 版本 |
+| --- | --- |
+| Java | 25 |
+| Spring Boot | 4.2.1 |
+| Spring AI | 2.1.1 |
+| Spring Security | 7.2.1（由 Spring Boot 管理） |
+| Apache Maven | 3.10.0（由 Maven Wrapper 指定） |
+
+#### 本地运行
+
+在 IntelliJ IDEA 中打开 `spring-ai-tool-calling`，设置 `DEEPSEEK_API_KEY` 后运行 `ItDeskApplication`。服务默认监听 `127.0.0.1:8080`。如需和 `spring-ai-prompt` 同时运行，可为其中一个启动配置添加 `--server.port=8081`。
+
+启动后打开 [工单工作台](http://127.0.0.1:8080/)，在浏览器登录窗口填写演示账号 `alice`、密码 `alice-demo`，即可查询 `IT-1001`。另一个演示账号 `bob` 的密码为 `bob-demo`，可查询自己的 `IT-1002`。
+
+使用演示账号 `alice:alice-demo` 发送一次同时查询工单和人工支持时间的请求。
+
+```bash
+curl -sS -u 'alice:alice-demo' http://127.0.0.1:8080/api/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"查一下 IT-1001，再告诉我服务台几点下班"}'
+```
+
+在模块目录运行 `./mvnw test` 可通过本地模拟模型验证工具调用和工单确认流程，无需配置模型密钥。

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>工单工作台</title>
+    <link rel="stylesheet" href="workbench.css">
+    <script src="workbench.js" defer></script>
+</head>
+<body>
+    <div class="workbench">
+        <header class="workspace-header">
+            <span class="brand-mark" aria-hidden="true">IT</span>
+            <h1>工单工作台</h1>
+            <span class="workspace-name">企业 IT 服务台</span>
+        </header>
+
+        <main class="workspace-main">
+            <section class="conversation" id="conversation" role="log" aria-label="与服务台助手的对话" tabindex="0">
+                <article class="message assistant">
+                    <h2>服务台助手</h2>
+                    <p>你可以问我工单进度、人工支持时间，或者描述故障并请我准备工单草稿。</p>
+                </article>
+            </section>
+
+            <form class="composer" id="composer">
+                <div class="quick-actions" role="group" aria-label="常用问题">
+                    <button type="button" data-prompt="查最近一张工单">查工单</button>
+                    <button type="button" data-prompt="请查询企业 IT 服务台的人工支持时间。">查人工支持时间</button>
+                    <button type="button" id="draft-example">新建工单示例</button>
+                </div>
+                <label class="sr-only" for="message">给服务台助手发消息</label>
+                <div class="input-row">
+                    <textarea id="message" rows="2" maxlength="2000" required
+                              placeholder="例如：查一下 IT-1001 的处理进度"></textarea>
+                    <button class="primary send" id="send-button" type="submit">发送</button>
+                </div>
+                <p class="composer-hint">请勿输入密码、验证码或密钥。</p>
+            </form>
+        </main>
+    </div>
+
+    <template id="draft-template">
+        <section class="draft-card" aria-label="待确认的工单草稿">
+            <div class="draft-header">
+                <h3>工单草稿</h3>
+                <span class="ticket-state" data-draft-status>待确认</span>
+            </div>
+            <dl>
+                <div><dt>故障标题</dt><dd data-draft-title></dd></div>
+                <div><dt>故障描述</dt><dd data-draft-description></dd></div>
+            </dl>
+            <p class="draft-question" data-draft-question>是否提交这张工单？</p>
+            <div class="draft-actions">
+                <button class="primary" type="button" data-confirm>确认提交</button>
+                <button class="secondary" type="button" data-lookup hidden>回查工单</button>
+            </div>
+            <p class="feedback" data-confirm-feedback role="status"></p>
+        </section>
+    </template>
+</body>
+</html>
