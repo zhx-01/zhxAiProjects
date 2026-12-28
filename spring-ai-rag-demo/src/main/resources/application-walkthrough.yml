@@ -1,0 +1,6 @@
+# 演示集合与默认的 vpn_rag_demo 隔离。启动会替换其中的同名示例手册。
+spring:
+  ai:
+    vectorstore:
+      milvus:
+        collection-name: vpn_rag_walkthrough

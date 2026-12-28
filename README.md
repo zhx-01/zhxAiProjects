@@ -115,3 +115,38 @@ curl -sS -u 'alice:alice-demo' http://127.0.0.1:8080/api/chat \
 在模块目录使用 `docker compose up -d --wait` 启动 MySQL 和 Redis。在 IDEA 中打开模块的 `pom.xml`，选择 JDK 25 和 Maven Wrapper，把 `DEEPSEEK_API_KEY` 填入本地运行配置后启动 `ItDeskApplication`。两个页面随 Spring Boot 一起提供。
 
 应用默认监听 `127.0.0.1:8080`，演示账号为 `alice`，密码为 `demo-alice`。完整的启动步骤、端口配置和接口说明见 [模块 README](./spring-ai-session-memory/README.md)。
+
+### [spring-ai-rag-demo](./spring-ai-rag-demo/)
+
+以 VPN 故障排查为例，演示如何将 Markdown 手册切分并存入 Milvus，检索相关片段，再由模型生成带来源的回答。
+
+#### 主要功能
+
+- **VPN 手册问答页面**：上传手册、切换同步或流式问答，点击答案中的引用编号查看出处和相似度。
+- **知识库管理**：上传 Markdown 手册，按二级标题切分并向量化，支持替换同名手册和按文档 ID 删除。
+- **带来源的问答**：提供同步 `POST /api/rag/chat` 和 SSE `POST /api/rag/chat/stream`。服务端校验引用编号，无有效引用时返回 `no_evidence`。
+- **固定数据演示**：`walkthrough,fixture` 配合本地模拟模型复现示例的向量检索和引用结果，使用独立的 Milvus 集合。
+
+#### 技术版本
+
+| 技术 | 版本或模型 |
+| --- | --- |
+| Java | 25 |
+| Spring Boot | 4.2.1 |
+| Spring AI | 2.1.1 |
+| Apache Maven | 3.10.0（由 Maven Wrapper 指定） |
+| Milvus | 2.6.28（配套 Compose） |
+| 生成模型 | DeepSeek `deepseek-flash` |
+| 向量模型 | 阿里云百炼 `text-embedding-v4`（1024 维） |
+
+#### 本地运行
+
+在模块目录运行 `docker compose up -d --wait` 启动 Milvus。普通模式需配置 `DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL`，然后运行 `./mvnw spring-boot:run`。固定数据模式和接口示例见 [模块 README](./spring-ai-rag-demo/README.md)。
+
+#### 页面访问与操作
+
+应用启动后，打开 [VPN 手册问答](http://127.0.0.1:8086/)。
+
+1. 在「上传手册」中选择配套的 [vpn-handbook.md](./spring-ai-rag-demo/src/main/resources/kb/vpn-handbook.md)，保留默认资料来源 `itdesk`，点击「上传并索引」。如果演示模式已预载手册，可直接提问。
+2. 点击「认证失败怎么排查」填入示例问题，或输入自己的问题。选择「同步」或「流式 SSE」，再点击「查看解答」。
+3. 点击回答中的 `[S1]` 等编号，在「引用来源」查看手册原文和相似度。可用「手册是否规定回退版本」试验资料不足时的提示。
