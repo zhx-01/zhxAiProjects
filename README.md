@@ -64,3 +64,26 @@ curl -sS -u 'alice:alice-demo' http://127.0.0.1:8080/api/chat \
 ```
 
 在模块目录运行 `./mvnw test` 可通过本地模拟模型验证工具调用和工单确认流程，无需配置模型密钥。
+
+### [spring-ai-structured-output](./spring-ai-structured-output/)
+
+以 VPN 报障为例，演示如何将自然语言转换成 Java `TicketDraft`，提取故障分类、设备、影响范围、网络环境、报错信息和待补字段。
+
+#### 主要功能
+
+- **工单草稿页面**：输入报障描述后生成草稿，预览已提取的业务字段、待补信息和原始 JSON 响应。
+- **自动转换**：`POST /api/ticket-drafts/entity` 通过 `ChatClient.entity()` 将模型回复转换为 `TicketDraft`，供页面调用。
+- **手动解析**：`POST /api/ticket-drafts/json` 使用 `BeanOutputConverter` 生成格式提示，由 Jackson 严格解析模型原文，区分 JSON 语法和字段映射错误。两个接口均检查字段约束和待补字段的一致性。
+
+#### 技术版本
+
+| 技术 | 版本 |
+| --- | --- |
+| Java | 25 |
+| Spring Boot | 4.2.1 |
+| Spring AI | 2.1.1 |
+| Apache Maven | 3.10.0（由 Maven Wrapper 指定） |
+
+#### 本地运行
+
+在模块目录设置 `DEEPSEEK_API_KEY` 后运行 `./mvnw spring-boot:run`，再打开 [VPN 工单草稿页面](http://127.0.0.1:8080/)。项目使用 DeepSeek `deepseek-flash`，运行 `./mvnw clean verify` 时使用本地模拟模型。
