@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPN 多轮报障</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172a37;
+      --muted: #4f6170;
+      --line: #cdd9e0;
+      --accent: #145c69;
+      --page: #eff4f7;
+      --paper: #fff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main { max-width: 1000px; margin: auto; padding: clamp(20px, 5vw, 64px) 20px; }
+    header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+    .account { display: flex; align-items: center; gap: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .secondary { border: 1px solid var(--line); background: var(--paper); color: var(--accent); }
+    .history { list-style: none; padding: 0; margin: 0 0 15px; }
+    .history li { margin-top: 10px; padding: 9px 10px; border-left: 3px solid var(--line); background: var(--page); overflow-wrap: anywhere; }
+    .history li span { display: block; font-size: 13px; color: var(--muted); }
+    h1, h2, h3, p, dl { margin: 0; }
+    h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.2; }
+    header p { margin-top: 10px; color: var(--muted); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    .report-pane, .preview { min-width: 0; padding: clamp(16px, 3vw, 28px); }
+    .preview { border-left: 1px solid var(--line); }
+    label, h2 { display: block; font-size: 17px; font-weight: 700; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 148px;
+      margin: 10px 0 14px;
+      padding: 12px;
+      resize: vertical;
+      border: 1px solid #9aaebb;
+      border-radius: 5px;
+      color: inherit;
+      font: inherit;
+    }
+    button {
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .7; cursor: wait; }
+    :focus-visible { outline: 3px solid #2f8291; outline-offset: 3px; }
+    #status-message { margin-top: 8px; color: var(--muted); }
+    #status-message.error { color: #9b3025; }
+    #draft { margin-top: 14px; overflow-wrap: anywhere; }
+    h3 { font-size: 19px; }
+    dl { margin-top: 10px; }
+    dl div {
+      display: grid;
+      grid-template-columns: 5.5em minmax(0, 1fr);
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    dt { color: var(--muted); }
+    dd { margin: 0; }
+    .follow-up { margin-top: 14px; padding: 10px 12px; background: #fff3db; }
+    .follow-up ul { margin: 5px 0 0; padding-left: 1.3em; }
+    details { margin-top: 14px; }
+    summary { color: var(--accent); cursor: pointer; }
+    pre {
+      margin-bottom: 0;
+      padding: 12px;
+      overflow-x: auto;
+      border-radius: 5px;
+      background: var(--page);
+      font-size: 13px;
+    }
+    @media (max-width: 680px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .preview { border-left: 0; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>VPN 多轮报障</h1>
+        <p>先描述问题，再补充网络环境和报错。草稿会随会话更新。</p>
+      </div>
+      <form id="logout" class="account" method="post" action="/logout" hidden>
+        <span id="account-name"></span>
+        <input id="logout-csrf" type="hidden">
+        <button type="submit" class="secondary">退出登录</button>
+      </form>
+    </header>
+    <div class="workspace">
+      <section class="report-pane" aria-label="报障会话">
+        <ol class="history" id="history" aria-label="已提交的报障消息"></ol>
+        <form id="report-form">
+          <label for="report" id="report-label">报障描述</label>
+          <textarea id="report" name="message" rows="4" maxlength="2000" required>Mac 更新后 VPN 连不上，影响今晚值班。</textarea>
+          <div class="actions">
+            <button id="generate" type="submit" disabled>发送</button>
+            <button id="follow-up" type="button" class="secondary" hidden>填入追问示例</button>
+            <button id="new-conversation" type="button" class="secondary" disabled>新会话</button>
+          </div>
+        </form>
+      </section>
+      <section class="preview" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">草稿预览</h2>
+        <p id="status-message" role="status">提交报障描述后，草稿会显示在这里。</p>
+        <div id="draft" hidden>
+          <h3 id="draft-title"></h3>
+          <dl>
+            <div><dt>故障分类</dt><dd id="category"></dd></div>
+            <div><dt>故障描述</dt><dd id="description"></dd></div>
+            <div><dt>设备</dt><dd id="device"></dd></div>
+            <div><dt>影响范围</dt><dd id="impact"></dd></div>
+            <div><dt>网络环境</dt><dd id="network-environment"></dd></div>
+            <div><dt>报错信息</dt><dd id="error-message"></dd></div>
+          </dl>
+          <div class="follow-up">
+            <strong>待补信息</strong>
+            <ul id="missing-fields"></ul>
+          </div>
+          <details>
+            <summary>查看原始 JSON</summary>
+            <pre id="draft-json" tabindex="0"></pre>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#report-form");
+    const report = document.querySelector("#report");
+    const button = document.querySelector("#generate");
+    const statusMessage = document.querySelector("#status-message");
+    const newConversation = document.querySelector("#new-conversation");
+    const followUp = document.querySelector("#follow-up");
+    const history = document.querySelector("#history");
+    const firstReport = report.value;
+    let viewer;
+    let conversationId;
+    let storageKey;
+    const preview = document.querySelector("#draft");
+    const fields = {
+      title: document.querySelector("#draft-title"),
+      category: document.querySelector("#category"),
+      description: document.querySelector("#description"),
+      device: document.querySelector("#device"),
+      impact: document.querySelector("#impact"),
+      networkEnvironment: document.querySelector("#network-environment"),
+      errorMessage: document.querySelector("#error-message")
+    };
+    const missing = document.querySelector("#missing-fields");
+    const json = document.querySelector("#draft-json");
+    const categories = { NETWORK: "网络", ACCOUNT: "账号", DEVICE: "设备", OTHER: "其他" };
+    const labels = { DEVICE: "设备", IMPACT: "影响范围", NETWORK_ENVIRONMENT: "网络环境", ERROR_MESSAGE: "报错信息" };
+
+    function showDraft(draft) {
+      for (const [key, element] of Object.entries(fields)) {
+        const value = key === "category" ? categories[draft.category] : draft[key];
+        // 模型内容按普通文本显示，保留空字段的待确认状态。
+        element.textContent = value?.trim() || "待确认";
+      }
+
+      const names = draft.missingFields.map(key => labels[key] ?? key);
+      if (names.length === 0) names.push("无待补信息");
+      missing.replaceChildren(...names.map(name => {
+        const item = document.createElement("li");
+        item.textContent = name;
+        return item;
+      }));
+      json.textContent = JSON.stringify(draft, null, 2);
+      preview.hidden = false;
+    }
+
+    async function api(path, method = "GET", body) {
+      const headers = { Accept: "application/json" };
+      if (method !== "GET") {
+        headers[viewer.csrfHeader] = viewer.csrfToken;
+      }
+      if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+      }
+      const response = await fetch(path, {
+        method, headers, body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      if (response.redirected) {
+        window.location.assign("/login");
+        throw new Error("请重新登录。");
+      }
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || payload === null) {
+        const error = new Error(payload?.detail || `请求未完成（HTTP ${response.status}）。`);
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+
+    function setBusy(busy) {
+      button.disabled = busy;
+      newConversation.disabled = busy;
+      followUp.disabled = busy;
+    }
+
+    function announce(message, error = false) {
+      statusMessage.textContent = message;
+      statusMessage.classList.toggle("error", error);
+    }
+
+    function addTurn(turn) {
+      const row = document.createElement("li");
+      const label = document.createElement("span");
+      label.textContent = `第 ${history.children.length + 1} 轮`;
+      row.append(label, document.createTextNode(turn.message));
+      history.append(row);
+      document.querySelector("#report-label").textContent = "补充信息";
+      followUp.hidden = false;
+      showDraft(turn.draft);
+    }
+
+    function showConversation(conversation) {
+      conversationId = conversation.id;
+      sessionStorage.setItem(storageKey, conversationId);
+      history.replaceChildren();
+      preview.hidden = true;
+      followUp.hidden = true;
+      document.querySelector("#report-label").textContent = "报障描述";
+      conversation.turns.forEach(addTurn);
+    }
+
+    followUp.addEventListener("click", () => {
+      report.value = "在家用 Wi-Fi，提示认证失败。";
+      report.focus();
+    });
+
+    newConversation.addEventListener("click", async () => {
+      setBusy(true);
+      try {
+        showConversation(await api("/api/conversations", "POST"));
+        report.value = firstReport;
+        announce("已开始新会话。");
+        report.focus();
+      } catch (error) {
+        announce(error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const message = report.value.trim();
+      if (!message) {
+        announce("请输入报障或补充信息。", true);
+        return;
+      }
+
+      setBusy(true);
+      announce("正在更新工单草稿…");
+      try {
+        // 第一轮先创建会话，之后只发送本轮文字和同一个会话 ID。
+        if (!conversationId) showConversation(await api("/api/conversations", "POST"));
+        const path = `/api/conversations/${encodeURIComponent(conversationId)}/turns`;
+        addTurn(await api(path, "POST", { message }));
+        report.value = "";
+        announce("草稿已更新。");
+      } catch (error) {
+        if (error.status === 409) {
+          try {
+            showConversation(await api(`/api/conversations/${encodeURIComponent(conversationId)}`));
+          } catch {
+            announce("无法刷新会话，请重新载入页面。", true);
+            return;
+          }
+        }
+        announce(error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    async function initialize() {
+      try {
+        viewer = await api("/api/viewer");
+        storageKey = "itdesk.conversation." + JSON.stringify([viewer.tenantId, viewer.userId]);
+        document.querySelector("#account-name").textContent = `${viewer.tenantId} / ${viewer.userId}`;
+        const token = document.querySelector("#logout-csrf");
+        token.name = viewer.csrfParameter;
+        token.value = viewer.csrfToken;
+        document.querySelector("#logout").hidden = false;
+
+        // 浏览器只保存当前会话 ID。刷新后从服务器读取历史。
+        const saved = sessionStorage.getItem(storageKey);
+        if (saved) {
+          try {
+            const conversation = await api(`/api/conversations/${encodeURIComponent(saved)}`);
+            showConversation(conversation);
+            if (conversation.turns.length) report.value = "";
+            announce("已恢复当前会话。");
+          } catch (error) {
+            if (error.status !== 404) throw error;
+            sessionStorage.removeItem(storageKey);
+            announce("原会话不可用，可发送消息创建新会话。");
+          }
+        }
+        setBusy(false);
+      } catch (error) {
+        announce(error.message, true);
+      }
+    }
+    initialize();
+  </script>
+</body>
+</html>

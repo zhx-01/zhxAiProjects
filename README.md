@@ -87,3 +87,31 @@ curl -sS -u 'alice:alice-demo' http://127.0.0.1:8080/api/chat \
 #### 本地运行
 
 在模块目录设置 `DEEPSEEK_API_KEY` 后运行 `./mvnw spring-boot:run`，再打开 [VPN 工单草稿页面](http://127.0.0.1:8080/)。项目使用 DeepSeek `deepseek-flash`，运行 `./mvnw clean verify` 时使用本地模拟模型。
+
+### [spring-ai-session-memory](./spring-ai-session-memory/)
+
+以 VPN 报障和普通聊天为例，演示如何在同一会话中保留上下文、恢复历史，并按登录身份隔离会话。
+
+#### 主要功能
+
+- **VPN 工单页**（`/`）：分多轮补充报障信息，根据当前会话的历史生成和完善结构化工单草稿。
+- **普通多轮聊天页**（`/chat.html`）：支持基于前文追问、刷新后恢复会话，以及开启新会话。
+- **会话存储**：MySQL 保存完整历史，Redis 缓存工单的近期历史。Redis 不可用时，工单上下文从 MySQL 读取。
+
+#### 技术版本
+
+| 技术 | 版本 |
+| --- | --- |
+| Java | 25 |
+| Spring Boot | 4.2.1 |
+| Spring AI | 2.1.1 |
+| Spring Security | 7.2.1（由 Spring Boot 管理） |
+| Apache Maven | 3.10.0（由 Maven Wrapper 指定） |
+| MySQL | 8.4（配套 Compose） |
+| Redis | 7.4（配套 Compose） |
+
+#### 本地运行
+
+在模块目录使用 `docker compose up -d --wait` 启动 MySQL 和 Redis。在 IDEA 中打开模块的 `pom.xml`，选择 JDK 25 和 Maven Wrapper，把 `DEEPSEEK_API_KEY` 填入本地运行配置后启动 `ItDeskApplication`。两个页面随 Spring Boot 一起提供。
+
+应用默认监听 `127.0.0.1:8080`，演示账号为 `alice`，密码为 `demo-alice`。完整的启动步骤、端口配置和接口说明见 [模块 README](./spring-ai-session-memory/README.md)。

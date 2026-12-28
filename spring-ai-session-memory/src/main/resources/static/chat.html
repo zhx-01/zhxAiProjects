@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>普通多轮聊天</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eff4f7;
+      --ink: #172a37;
+      --muted: #50616e;
+      --line: #cdd9e0;
+      --accent: #145c69;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main { max-width: 850px; margin: auto; padding: clamp(16px, 5vw, 48px) 16px; }
+    header { margin-bottom: 18px; }
+    nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    a { color: var(--accent); font-weight: 600; }
+    #viewer { color: var(--muted); font-size: 14px; }
+    h1 { margin: 14px 0 0; font-size: clamp(26px, 5vw, 38px); line-height: 1.25; }
+    .chat {
+      display: grid;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .thread {
+      margin: 0;
+      padding: clamp(12px, 3vw, 25px);
+      min-height: 220px;
+      max-height: 54dvh;
+      overflow: auto;
+      list-style: none;
+    }
+    .thread:empty { display: none; }
+    .entry {
+      margin: 0 0 14px auto;
+      padding: 9px 12px;
+      width: fit-content;
+      max-width: 88%;
+      border-radius: 8px;
+      background: #dbeef0;
+    }
+    .entry.assistant {
+      margin-left: 0;
+      background: #f0f4f6;
+    }
+    .speaker { color: var(--muted); font-size: 13px; }
+    .message { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    form { padding: clamp(12px, 3vw, 25px); }
+    .thread:not(:empty) + form { border-top: 1px solid var(--line); }
+    label { font-weight: 700; }
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 8px 0 12px;
+      padding: 10px;
+      border: 1px solid #9aaebb;
+      border-radius: 5px;
+      color: inherit;
+      font: inherit;
+      resize: vertical;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      min-height: 44px;
+      padding: 7px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button[type="submit"] { background: var(--accent); color: #fff; font-weight: 700; }
+    .secondary { background: #fff; color: var(--accent); border-color: var(--line); }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #328592; outline-offset: 3px; }
+    #status-message { margin: 11px 0 0; color: var(--muted); }
+    #status-message.error { color: #9b3025; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <nav aria-label="页面导航">
+        <a href="/">返回 VPN 工单</a>
+        <span id="viewer"></span>
+      </nav>
+      <h1>普通多轮聊天</h1>
+    </header>
+    <section class="chat" aria-label="聊天会话">
+      <ol class="thread" id="messages" aria-label="消息记录" tabindex="0"></ol>
+      <form id="chat-form">
+        <label for="message">消息</label>
+        <textarea id="message" name="message" rows="3" maxlength="2000" required>我用的是 Mac，VPN 连不上。</textarea>
+        <div class="actions">
+          <button id="send" type="submit" disabled>发送</button>
+          <button id="follow-up" type="button" class="secondary" disabled>填入追问示例</button>
+          <button id="new-chat" type="button" class="secondary" disabled>新会话</button>
+        </div>
+        <p id="status-message" role="status">加载会话中…</p>
+      </form>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector("#chat-form");
+    const input = document.querySelector("#message");
+    const thread = document.querySelector("#messages");
+    const send = document.querySelector("#send");
+    const followUp = document.querySelector("#follow-up");
+    const newChat = document.querySelector("#new-chat");
+    const statusMessage = document.querySelector("#status-message");
+    const sample = input.value;
+    let viewer;
+    let storageKey;
+    let chatId;
+
+    async function request(path, options = {}) {
+      const headers = { Accept: "application/json" };
+      if (options.method === "POST") headers[viewer.csrfHeader] = viewer.csrfToken;
+      if (options.body !== undefined) headers["Content-Type"] = "application/json";
+      const response = await fetch(path, { ...options, headers });
+      if (response.redirected || response.status === 401) {
+        location.assign("/login");
+        throw new Error("登录会话已结束，请重新登录。");
+      }
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload) {
+        const error = new Error(payload?.detail || `请求失败（HTTP ${response.status}），请重试。`);
+        error.status = response.status;
+        throw error;
+      }
+      return payload;
+    }
+
+    function setBusy(busy) {
+      send.disabled = busy;
+      followUp.disabled = busy;
+      newChat.disabled = busy;
+    }
+
+    function announce(text, error = false) {
+      statusMessage.textContent = text;
+      statusMessage.classList.toggle("error", error);
+    }
+
+    function messageRow({ role, text }) {
+      const row = document.createElement("li");
+      const assistant = role === "assistant";
+      row.className = assistant ? "entry assistant" : "entry";
+      const speaker = document.createElement("span");
+      speaker.className = "speaker";
+      speaker.textContent = assistant ? "助手" : "你";
+      const body = document.createElement("p");
+      body.className = "message";
+      body.textContent = text;
+      row.append(speaker, body);
+      return row;
+    }
+
+    function pathname() {
+      return "/api/chat-sessions/" + encodeURIComponent(chatId);
+    }
+
+    function showChat(chat) {
+      chatId = chat.id;
+      sessionStorage.setItem(storageKey, chatId);
+      // 历史从服务器恢复，浏览器只保存当前会话 ID。
+      thread.replaceChildren(...chat.messages.map(messageRow));
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    followUp.addEventListener("click", () => {
+      input.value = "我刚才说用的是什么设备？";
+      input.focus();
+    });
+
+    newChat.addEventListener("click", async () => {
+      setBusy(true);
+      try {
+        showChat(await request("/api/chat-sessions", { method: "POST" }));
+        input.value = sample;
+        announce("已开始新会话。");
+        input.focus();
+      } catch (error) {
+        announce(error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (send.disabled) return;
+      const message = input.value.trim();
+      if (!message) {
+        announce("请输入消息。", true);
+        return;
+      }
+
+      setBusy(true);
+      announce("助手正在回复…");
+      try {
+        if (!chatId) showChat(await request("/api/chat-sessions", { method: "POST" }));
+        // 追问继续用同一个会话 ID，历史由 SessionAdvisors 加入上下文。
+        const { answer } = await request(pathname() + "/messages", {
+          method: "POST", body: JSON.stringify({ message })
+        });
+        thread.append(messageRow({ role: "user", text: message }), messageRow({ role: "assistant", text: answer }));
+        thread.scrollTop = thread.scrollHeight;
+        input.value = "";
+        announce("回复已收到。");
+      } catch (error) {
+        if (error.status === 404) {
+          sessionStorage.removeItem(storageKey);
+          chatId = null;
+          thread.replaceChildren();
+          announce("会话已失效，再次发送会创建新会话。", true);
+        } else {
+          if (chatId && error.status === 502) {
+            // Advisor 可能已记下本轮用户消息，重新读取页面记录。
+            try {
+              showChat(await request(pathname()));
+            } catch {
+              // 保留输入和原错误提示，方便重试。
+            }
+          }
+          announce(error.message, true);
+        }
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    async function initialize() {
+      try {
+        viewer = await request("/api/viewer");
+        document.querySelector("#viewer").textContent = `${viewer.tenantId} / ${viewer.userId}`;
+        storageKey = "itdesk.plain-chat." + JSON.stringify([viewer.tenantId, viewer.userId]);
+        const saved = sessionStorage.getItem(storageKey);
+        if (saved) {
+          chatId = saved;
+          try {
+            showChat(await request(pathname()));
+            if (thread.children.length) input.value = "";
+            announce("已恢复当前会话。");
+          } catch (error) {
+            if (error.status !== 404) throw error;
+            sessionStorage.removeItem(storageKey);
+            chatId = null;
+            announce("原会话不可用，发送消息可开始新会话。");
+          }
+        } else {
+          announce("发送预填消息，再点「填入追问示例」。");
+        }
+        setBusy(false);
+      } catch (error) {
+        announce(error.message, true);
+      }
+    }
+    initialize();
+  </script>
+</body>
+</html>
