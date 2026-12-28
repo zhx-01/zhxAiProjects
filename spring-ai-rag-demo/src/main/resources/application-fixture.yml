@@ -1,0 +1,13 @@
+# 仅配合 tools/mock_models.py 验证示例，不把固定测试向量写入真实模型的集合。
+spring:
+  ai:
+    deepseek:
+      api-key: deepseek-test
+      chat:
+        base-url: http://127.0.0.1:18446
+    openai:
+      base-url: http://127.0.0.1:18446/compatible-mode/v1
+      api-key: embedding-test
+    vectorstore:
+      milvus:
+        collection-name: vpn_rag_fixture

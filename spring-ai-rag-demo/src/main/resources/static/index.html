@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VPN 手册问答</title>
+    <link rel="stylesheet" href="rag.css">
+    <script src="rag.js" type="module"></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="masthead-inner">
+            <span class="brand-mark" aria-hidden="true">IT</span>
+            <span>企业 IT 服务台</span>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <header class="page-heading">
+            <h1>VPN 手册问答</h1>
+            <p>描述遇到的 VPN 问题，在回答中查看引用的手册原文。</p>
+        </header>
+
+        <div class="workspace-grid">
+            <div class="question-column">
+                <section class="panel question-panel" aria-labelledby="question-heading">
+                    <h2 id="question-heading">查询手册</h2>
+                    <form id="question-form">
+                        <label for="question">你遇到了什么问题？</label>
+                        <textarea id="question" rows="4" maxlength="500" required
+                                  placeholder="例如：VPN 提示认证失败，应该先查什么？"></textarea>
+                        <div class="examples" role="group" aria-label="示例问题">
+                            <button type="button" class="example" data-example="auth">认证失败怎么排查</button>
+                            <button type="button" class="example" data-example="gap">手册是否规定回退版本</button>
+                        </div>
+                        <div class="question-actions">
+                            <fieldset class="mode-picker">
+                                <legend class="sr-only">回复方式</legend>
+                                <label><input type="radio" name="mode" value="sync" checked><span>同步</span></label>
+                                <label><input type="radio" name="mode" value="stream"><span>流式 SSE</span></label>
+                            </fieldset>
+                            <button class="primary" type="submit" id="ask-button">查看解答</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="panel answer-panel" aria-labelledby="answer-heading">
+                    <div class="panel-heading">
+                        <h2 id="answer-heading">解答</h2>
+                        <span id="answer-status" class="answer-status" role="status"></span>
+                    </div>
+                    <p id="answer-empty" class="muted">提交问题后，解答会显示在这里。</p>
+                    <p id="answer-draft" class="answer-draft" hidden></p>
+                    <p id="answer-text" class="answer-text" aria-live="polite" hidden></p>
+                </section>
+            </div>
+
+            <aside class="reference-column" aria-label="引用和知识库">
+                <section class="panel source-panel" aria-labelledby="sources-heading">
+                    <div class="panel-heading">
+                        <h2 id="sources-heading">引用来源</h2>
+                        <span id="source-count" class="muted"></span>
+                    </div>
+                    <p id="sources-empty" class="muted">有引用时，可展开查看手册片段。</p>
+                    <div id="sources" class="sources"></div>
+                </section>
+
+                <section class="panel library-panel" aria-labelledby="library-heading">
+                    <h2 id="library-heading">上传手册</h2>
+                    <p class="library-note">UTF-8 Markdown，按二级标题切分，最大 256 KB。同名文件会替换已有片段。</p>
+                    <form id="upload-form">
+                        <label for="file">选择文件</label>
+                        <input id="file" name="file" type="file" accept=".md,text/markdown" required>
+                        <label for="source">资料来源</label>
+                        <input id="source" name="source" type="text" value="itdesk" maxlength="40" pattern="[a-z0-9\-]{1,40}"
+                               title="仅用小写英文字母、数字和连字符" required>
+                        <button class="secondary" type="submit" id="upload-button">上传并索引</button>
+                    </form>
+                    <p id="upload-feedback" class="feedback" role="status"></p>
+                    <div class="recent-document" id="recent-document" hidden>
+                        <div class="recent-summary">
+                            <strong id="document-name"></strong>
+                            <span id="document-chunks" class="muted"></span>
+                        </div>
+                        <button class="text-button" type="button" id="delete-button">删除</button>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">删除手册</h2>
+        <p id="delete-description"></p>
+        <form method="dialog" class="dialog-actions">
+            <button class="secondary" value="cancel" autofocus>取消</button>
+            <button class="danger" value="delete">删除片段</button>
+        </form>
+    </dialog>
+</body>
+</html>
