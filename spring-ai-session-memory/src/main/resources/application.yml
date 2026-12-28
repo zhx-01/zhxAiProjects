@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: spring-ai-session-memory
+  datasource:
+    url: "${ITDESK_DB_URL:jdbc:mysql://127.0.0.1:3306/itdesk?connectionTimeZone=UTC}"
+    username: ${ITDESK_DB_USER:itdesk}
+    password: "${ITDESK_DB_PASSWORD:itdesk-local}"
+  data:
+    redis:
+      host: ${ITDESK_REDIS_HOST:127.0.0.1}
+      port: ${ITDESK_REDIS_PORT:6379}
+      password: "${ITDESK_REDIS_PASSWORD:}"
+      connect-timeout: 500ms
+      timeout: 500ms
+  ai:
+    model:
+      chat: deepseek
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+      chat:
+        base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+        model: deepseek-flash
+        temperature: 0.1
+        thinking:
+          type: disabled
+    session:
+      time-to-live: 7d
+      repository:
+        jdbc:
+          initialize-schema: ${ITDESK_DB_INIT_SCHEMA:always}
+          continue-on-error: false
+          indexed-attributes: [tenant_id]
+    retry:
+      max-attempts: 1
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  address: 127.0.0.1
+  port: 8080
