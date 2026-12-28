@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: spring-ai-structured-output
+  ai:
+    model:
+      chat: deepseek
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+      chat:
+        base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+        model: deepseek-flash
+        temperature: 0.1
+        thinking:
+          type: disabled
+    retry:
+      max-attempts: 1
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  address: 127.0.0.1
+  port: 8080

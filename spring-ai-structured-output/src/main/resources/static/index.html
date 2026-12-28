@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPN 工单草稿</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172a37;
+      --muted: #4f6170;
+      --line: #cdd9e0;
+      --accent: #145c69;
+      --page: #eff4f7;
+      --paper: #fff;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main { max-width: 1000px; margin: auto; padding: clamp(20px, 5vw, 64px) 20px; }
+    header { margin-bottom: 24px; }
+    h1, h2, h3, p, dl { margin: 0; }
+    h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.2; }
+    header p { margin-top: 10px; color: var(--muted); }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--accent);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+    form, .preview { min-width: 0; padding: clamp(16px, 3vw, 28px); }
+    .preview { border-left: 1px solid var(--line); }
+    label, h2 { display: block; font-size: 17px; font-weight: 700; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 148px;
+      margin: 10px 0 14px;
+      padding: 12px;
+      resize: vertical;
+      border: 1px solid #9aaebb;
+      border-radius: 5px;
+      color: inherit;
+      font: inherit;
+    }
+    button {
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .7; cursor: wait; }
+    :focus-visible { outline: 3px solid #2f8291; outline-offset: 3px; }
+    #status-message { margin-top: 8px; color: var(--muted); }
+    #status-message.error { color: #9b3025; }
+    #draft { margin-top: 14px; overflow-wrap: anywhere; }
+    h3 { font-size: 19px; }
+    dl { margin-top: 10px; }
+    dl div {
+      display: grid;
+      grid-template-columns: 5.5em minmax(0, 1fr);
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    dt { color: var(--muted); }
+    dd { margin: 0; }
+    .follow-up { margin-top: 14px; padding: 10px 12px; background: #fff3db; }
+    .follow-up ul { margin: 5px 0 0; padding-left: 1.3em; }
+    details { margin-top: 14px; }
+    summary { color: var(--accent); cursor: pointer; }
+    pre {
+      margin-bottom: 0;
+      padding: 12px;
+      overflow-x: auto;
+      border-radius: 5px;
+      background: var(--page);
+      font-size: 13px;
+    }
+    @media (max-width: 680px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .preview { border-left: 0; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>VPN 工单草稿</h1>
+      <p>描述遇到的问题，查看提取出的工单字段和待补信息。</p>
+    </header>
+    <div class="workspace">
+      <form id="report-form">
+        <label for="report">报障描述</label>
+        <textarea id="report" name="message" rows="5" maxlength="2000" required>Mac 更新后 VPN 连不上，影响今晚值班。</textarea>
+        <button id="generate" type="submit">生成工单草稿</button>
+      </form>
+      <section class="preview" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">草稿预览</h2>
+        <p id="status-message" role="status">提交报障描述后，草稿会显示在这里。</p>
+        <div id="draft" hidden>
+          <h3 id="draft-title"></h3>
+          <dl>
+            <div><dt>故障分类</dt><dd id="category"></dd></div>
+            <div><dt>故障描述</dt><dd id="description"></dd></div>
+            <div><dt>设备</dt><dd id="device"></dd></div>
+            <div><dt>影响范围</dt><dd id="impact"></dd></div>
+            <div><dt>网络环境</dt><dd id="network-environment"></dd></div>
+            <div><dt>报错信息</dt><dd id="error-message"></dd></div>
+          </dl>
+          <div class="follow-up">
+            <strong>待补信息</strong>
+            <ul id="missing-fields"></ul>
+          </div>
+          <details>
+            <summary>查看原始 JSON</summary>
+            <pre id="draft-json" tabindex="0"></pre>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#report-form");
+    const report = document.querySelector("#report");
+    const button = document.querySelector("#generate");
+    const status = document.querySelector("#status-message");
+    const preview = document.querySelector("#draft");
+    const fields = {
+      title: document.querySelector("#draft-title"),
+      category: document.querySelector("#category"),
+      description: document.querySelector("#description"),
+      device: document.querySelector("#device"),
+      impact: document.querySelector("#impact"),
+      networkEnvironment: document.querySelector("#network-environment"),
+      errorMessage: document.querySelector("#error-message")
+    };
+    const missing = document.querySelector("#missing-fields");
+    const json = document.querySelector("#draft-json");
+    const categories = { NETWORK: "网络", ACCOUNT: "账号", DEVICE: "设备", OTHER: "其他" };
+    const labels = { DEVICE: "设备", IMPACT: "影响范围", NETWORK_ENVIRONMENT: "网络环境", ERROR_MESSAGE: "报错信息" };
+
+    function showDraft(draft) {
+      for (const [key, element] of Object.entries(fields)) {
+        const value = key === "category" ? categories[draft.category] : draft[key];
+        // 模型内容按普通文本显示，保留空字段的待确认状态。
+        element.textContent = value?.trim() || "待确认";
+      }
+
+      const names = draft.missingFields.map(key => labels[key] ?? key);
+      if (names.length === 0) names.push("无待补信息");
+      missing.replaceChildren(...names.map(name => {
+        const item = document.createElement("li");
+        item.textContent = name;
+        return item;
+      }));
+      json.textContent = JSON.stringify(draft, null, 2);
+      preview.hidden = false;
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const message = report.value.trim();
+      status.classList.remove("error");
+      if (!message) {
+        status.textContent = "请输入 VPN 报障描述。";
+        status.classList.add("error");
+        report.focus();
+        return;
+      }
+
+      button.disabled = true;
+      preview.hidden = true;
+      status.textContent = "正在生成草稿…";
+
+      try {
+        // 页面与接口运行在同一应用中，浏览器只向 Spring Boot 发送报障描述。
+        const response = await fetch("/api/ticket-drafts/entity", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const draft = await response.json().catch(() => null);
+        if (!response.ok) {
+          status.textContent = draft?.detail || `请求失败（HTTP ${response.status}），请重试。`;
+          status.classList.add("error");
+          return;
+        }
+        if (!draft || !Array.isArray(draft.missingFields)) {
+          status.textContent = "服务未返回可用的工单草稿，请重试。";
+          status.classList.add("error");
+          return;
+        }
+        showDraft(draft);
+        status.textContent = "草稿已生成。";
+      } catch {
+        status.textContent = "连接服务失败，请确认应用已启动后重试。";
+        status.classList.add("error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
