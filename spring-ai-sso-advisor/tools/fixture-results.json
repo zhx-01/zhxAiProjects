@@ -1,0 +1,481 @@
+{
+  "basic": {
+    "status": "ok",
+    "answer": "只有页面明确提示密码已过期，才按登录页指引修改密码。[password]",
+    "sources": [
+      "sso-password.md"
+    ],
+    "trace": {
+      "bm25": [],
+      "code": "",
+      "elapsedMs": 215,
+      "events": [
+        "log>",
+        "access>",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {},
+      "keywords": [],
+      "queries": [],
+      "ranked": [
+        "password"
+      ],
+      "references": {
+        "password": "只有页面明确提示密码已过期时，才按统一登录页的“修改密码”指引完成身份验证并更新密码。"
+      },
+      "rewritten": "",
+      "vector": {}
+    }
+  },
+  "1": {
+    "status": "ok",
+    "answer": "请确认页面原文，是“登录状态已失效”，还是“账号有效期已到”？[login][account]",
+    "sources": [
+      "sso-login.md",
+      "sso-account.md"
+    ],
+    "trace": {
+      "bm25": [],
+      "code": "",
+      "elapsedMs": 40,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {
+        "login": 0.03278688524590164,
+        "account": 0.03225806451612903,
+        "password": 0.031746031746031744
+      },
+      "keywords": [],
+      "queries": [
+        "SSO 账号登录过期，如何处理？",
+        "统一认证：SSO 账号登录过期，如何处理？"
+      ],
+      "ranked": [
+        "login",
+        "account"
+      ],
+      "references": {
+        "login": "登录状态已失效或会话过期时，关闭原业务页，从公司统一登录入口重新登录，再打开原系统。仅会话失效无需重置密码。",
+        "account": "提示账号有效期已到时，由部门负责人在账号管理平台提交续期申请。修改密码不会延长账号有效期。"
+      },
+      "rewritten": "SSO 账号登录过期，如何处理？",
+      "vector": {
+        "统一认证：SSO 账号登录过期，如何处理？": [
+          "login",
+          "account",
+          "password"
+        ],
+        "SSO 账号登录过期，如何处理？": [
+          "login",
+          "account",
+          "password"
+        ]
+      }
+    }
+  },
+  "2": {
+    "status": "ok",
+    "answer": "关闭原业务页，从公司统一登录入口重新登录，再打开原系统。[login]",
+    "sources": [
+      "sso-login.md"
+    ],
+    "trace": {
+      "bm25": [],
+      "code": "",
+      "elapsedMs": 22,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {
+        "login": 0.03278688524590164,
+        "password": 0.03225806451612903
+      },
+      "keywords": [],
+      "queries": [
+        "SSO 提示登录状态已失效，如何恢复？",
+        "SSO 提示会话失效，如何恢复？"
+      ],
+      "ranked": [
+        "login",
+        "password"
+      ],
+      "references": {
+        "login": "登录状态已失效或会话过期时，关闭原业务页，从公司统一登录入口重新登录，再打开原系统。仅会话失效无需重置密码。"
+      },
+      "rewritten": "SSO 提示登录状态已失效，如何恢复？",
+      "vector": {
+        "SSO 提示会话失效，如何恢复？": [
+          "login",
+          "password"
+        ],
+        "SSO 提示登录状态已失效，如何恢复？": [
+          "login",
+          "password"
+        ]
+      }
+    }
+  },
+  "3": {
+    "status": "ok",
+    "answer": "不需要。你看到的是登录状态失效，重新登录即可。[login]",
+    "sources": [
+      "sso-login.md"
+    ],
+    "trace": {
+      "bm25": [
+        "login"
+      ],
+      "code": "",
+      "elapsedMs": 30,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {
+        "login": 0.04918032786885246,
+        "password": 0.03225806451612903
+      },
+      "keywords": [],
+      "queries": [
+        "SSO 提示登录状态已失效，需要重置密码吗？",
+        "SSO 提示会话失效，需要重置密码吗？"
+      ],
+      "ranked": [
+        "login",
+        "password"
+      ],
+      "references": {
+        "login": "登录状态已失效或会话过期时，关闭原业务页，从公司统一登录入口重新登录，再打开原系统。仅会话失效无需重置密码。"
+      },
+      "rewritten": "SSO 提示登录状态已失效，需要重置密码吗？",
+      "vector": {
+        "SSO 提示会话失效，需要重置密码吗？": [
+          "login",
+          "password"
+        ],
+        "SSO 提示登录状态已失效，需要重置密码吗？": [
+          "login",
+          "password"
+        ]
+      }
+    }
+  },
+  "4": {
+    "status": "ok",
+    "answer": "请向 IT 服务台提交工单，写明业务系统名称、发生时间和 SSO-401。不要附密码或验证码。[troubleshooting]",
+    "sources": [
+      "sso-troubleshooting.md"
+    ],
+    "trace": {
+      "bm25": [
+        "troubleshooting"
+      ],
+      "code": "SSO-401",
+      "elapsedMs": 26,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {
+        "login": 0.03278688524590164,
+        "troubleshooting": 0.03278688524590164,
+        "password": 0.03225806451612903
+      },
+      "keywords": [
+        "troubleshooting"
+      ],
+      "queries": [
+        "SSO 重新登录仍提示 SSO-401，怎么办？",
+        "统一认证再次登录报 SSO-401 如何处理？"
+      ],
+      "ranked": [
+        "troubleshooting",
+        "login"
+      ],
+      "references": {
+        "troubleshooting": "重新登录仍提示 SSO-401 时，向 IT 服务台提交工单，提供业务系统名称、发生时间和错误码。不要提交密码或验证码。"
+      },
+      "rewritten": "SSO 重新登录仍提示 SSO-401，怎么办？",
+      "vector": {
+        "SSO 重新登录仍提示 SSO-401，怎么办？": [
+          "login",
+          "password"
+        ],
+        "统一认证再次登录报 SSO-401 如何处理？": [
+          "login",
+          "password"
+        ]
+      }
+    }
+  },
+  "employee": {
+    "status": "no_evidence",
+    "answer": "当前可用资料不足，请联系 IT 服务台。",
+    "sources": [],
+    "trace": {
+      "bm25": [],
+      "code": "SSO-900",
+      "elapsedMs": 18,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {},
+      "keywords": [],
+      "queries": [
+        "管理员如何核对 SSO-900？",
+        "统一认证：管理员如何核对 SSO-900？"
+      ],
+      "ranked": [],
+      "references": {},
+      "rewritten": "管理员如何核对 SSO-900？",
+      "vector": {
+        "统一认证：管理员如何核对 SSO-900？": [],
+        "管理员如何核对 SSO-900？": []
+      }
+    }
+  },
+  "admin": {
+    "status": "ok",
+    "answer": "按工单时间和业务系统名称核对认证审计记录，记录处理结果。[admin]",
+    "sources": [
+      "sso-admin.md"
+    ],
+    "trace": {
+      "bm25": [
+        "admin"
+      ],
+      "code": "SSO-900",
+      "elapsedMs": 19,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience in ['EMPLOYEE','ADMIN']",
+      "fused": {
+        "admin": 0.06557377049180328
+      },
+      "keywords": [
+        "admin"
+      ],
+      "queries": [
+        "管理员如何核对 SSO-900？",
+        "统一认证：管理员如何核对 SSO-900？"
+      ],
+      "ranked": [
+        "admin"
+      ],
+      "references": {
+        "admin": "SSO-900 仅供值班管理员排查。按工单时间和业务系统名称核对认证审计记录，记录处理结果。"
+      },
+      "rewritten": "管理员如何核对 SSO-900？",
+      "vector": {
+        "统一认证：管理员如何核对 SSO-900？": [
+          "admin"
+        ],
+        "管理员如何核对 SSO-900？": [
+          "admin"
+        ]
+      }
+    }
+  },
+  "retired": {
+    "status": "no_evidence",
+    "answer": "当前可用资料不足，请联系 IT 服务台。",
+    "sources": [],
+    "trace": {
+      "bm25": [
+        "admin"
+      ],
+      "code": "SSO-099",
+      "elapsedMs": 23,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience in ['EMPLOYEE','ADMIN']",
+      "fused": {
+        "admin": 0.01639344262295082
+      },
+      "keywords": [],
+      "queries": [
+        "SSO-099 怎么处理？",
+        "统一认证：SSO-099 怎么处理？"
+      ],
+      "ranked": [],
+      "references": {},
+      "rewritten": "SSO-099 怎么处理？",
+      "vector": {
+        "SSO-099 怎么处理？": [],
+        "统一认证：SSO-099 怎么处理？": []
+      }
+    }
+  },
+  "unknown": {
+    "status": "no_evidence",
+    "answer": "当前可用资料不足，请联系 IT 服务台。",
+    "sources": [],
+    "trace": {
+      "bm25": [],
+      "code": "",
+      "elapsedMs": 20,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {},
+      "keywords": [],
+      "queries": [
+        "SSO 支持指纹登录吗？",
+        "统一认证：SSO 支持指纹登录吗？"
+      ],
+      "ranked": [],
+      "references": {},
+      "rewritten": "SSO 支持指纹登录吗？",
+      "vector": {
+        "SSO 支持指纹登录吗？": [],
+        "统一认证：SSO 支持指纹登录吗？": []
+      }
+    }
+  },
+  "password": {
+    "status": "ok",
+    "answer": "只有页面明确提示密码已过期，才按登录页指引修改密码。[password]",
+    "sources": [
+      "sso-password.md"
+    ],
+    "trace": {
+      "bm25": [
+        "password",
+        "account",
+        "troubleshooting"
+      ],
+      "code": "",
+      "elapsedMs": 19,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {
+        "password": 0.04918032786885246,
+        "account": 0.016129032258064516,
+        "troubleshooting": 0.015873015873015872
+      },
+      "keywords": [],
+      "queries": [
+        "SSO 提示密码已过期。",
+        "统一认证：SSO 提示密码已过期。"
+      ],
+      "ranked": [
+        "password",
+        "account"
+      ],
+      "references": {
+        "password": "只有页面明确提示密码已过期时，才按统一登录页的“修改密码”指引完成身份验证并更新密码。"
+      },
+      "rewritten": "SSO 提示密码已过期。",
+      "vector": {
+        "SSO 提示密码已过期。": [
+          "password"
+        ],
+        "统一认证：SSO 提示密码已过期。": [
+          "password"
+        ]
+      }
+    }
+  },
+  "account": {
+    "status": "ok",
+    "answer": "请部门负责人在账号管理平台提交续期申请。[account]",
+    "sources": [
+      "sso-account.md"
+    ],
+    "trace": {
+      "bm25": [
+        "account"
+      ],
+      "code": "",
+      "elapsedMs": 19,
+      "events": [
+        "log>",
+        "access>",
+        "memory>",
+        "<memory",
+        "<access",
+        "<log"
+      ],
+      "filter": "category == 'SSO' && state == 'ACTIVE' && audience == 'EMPLOYEE'",
+      "fused": {
+        "account": 0.04918032786885246
+      },
+      "keywords": [],
+      "queries": [
+        "SSO 提示账号有效期已到。",
+        "统一认证：SSO 提示账号有效期已到。"
+      ],
+      "ranked": [
+        "account"
+      ],
+      "references": {
+        "account": "提示账号有效期已到时，由部门负责人在账号管理平台提交续期申请。修改密码不会延长账号有效期。"
+      },
+      "rewritten": "SSO 提示账号有效期已到。",
+      "vector": {
+        "SSO 提示账号有效期已到。": [
+          "account"
+        ],
+        "统一认证：SSO 提示账号有效期已到。": [
+          "account"
+        ]
+      }
+    }
+  }
+}
