@@ -241,3 +241,54 @@ curl -sS -u 'alice:alice-demo' http://127.0.0.1:8080/api/chat \
 2. 在第三轮回答下点击「用基础 RAG 再问」。分别打开两条回答的「检索过程」，对比高级模式补全的查询和基础模式使用的原话，点击来源编号核对手册原文。
 3. 切回「高级 RAG」，追问「重新登录还是不行，提示 SSO-401。」查看 ES BM25 和错误码匹配结果，核对重排后的手册和最终引用。
 4. 用右上角头像切换账号，分别询问「管理员如何核对 SSO-900？」观察权限差异。点击「新对话」可清空当前账号的历史。
+
+### [spring-ai-rag-eval](./spring-ai-rag-eval/)
+
+第 8 篇沿用 SSO 服务台的 6 篇手册，用 10 道题检验检索、回答、引用和权限。每轮用同一批题对比三组配置，找出改动后由对变错或召回率下降的题目。
+
+| 组名 | 检索方式 |
+| --- | --- |
+| `basic` | 仅用本轮问题进行向量检索 |
+| `off` | 结合历史补全问题，扩展查询，融合向量和完整错误码匹配结果后重排 |
+| `chat` | 在 `off` 的基础上增加 Elasticsearch BM25 全文检索 |
+
+#### 主要功能
+
+- **服务台问答**　切换基础和高级 RAG，查看改写后的查询、检索排名和手册原文。
+- **评测管理**　维护题集和评分规则，选择题目和轮次，查看任务进度，按题复核三组回答。
+- **回归分析**　展示 16 项统计，包括 Hit@2、召回率、MRR@2、回答准确率、引用正确率、越权条数、P95 耗时和模型调用次数。支持对比历史版本，导出 Markdown 报告、JSONL 明细和 JSON 题集。
+
+#### 技术版本
+
+| 技术 | 版本或模型 |
+| --- | --- |
+| Java / Maven Wrapper 指定的 Maven | 25 / 3.10.0 |
+| Spring Boot / Spring AI | 4.2.1 / 2.1.1 |
+| Milvus / Elasticsearch | 2.6.28 / 9.2.5 |
+| 生成模型 | DeepSeek `deepseek-flash` |
+| 向量模型 | 阿里云百炼 `text-embedding-v4`（1024 维） |
+
+#### 本地运行
+
+以下命令在 `spring-ai-rag-eval` 目录执行。两种模式默认都用 8088 端口，切换前先停止原实例。
+
+**只看管理页**　运行 `./mvnw spring-boot:run -Dspring-boot.run.profiles=manage`，无需 Docker 和 API Key。可以编辑题集、查看和导出已有报告。首次启动没有历史成绩，问答和新建评测均不可用。
+
+**正式问答与评测**
+
+1. 执行 `docker compose up -d --wait` 启动 Milvus 和 Elasticsearch。如果第 7 篇的两项服务已在本机 19530 和 9200 端口运行，可直接复用。请使用专用测试实例。
+2. 设置 `DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL`。百炼地址需与密钥地域一致，以 `/compatible-mode/v1` 结尾。
+3. 执行 `SPRING_DOCKER_COMPOSE_ENABLED=false ./mvnw spring-boot:run`，等待日志出现 `SSO index ready`。启动建库、问答和评测都会消耗云端额度。
+
+#### 页面访问与操作
+
+| 页面 | 账号 / 密码 | 可用模式 |
+| --- | --- | --- |
+| [评测管理](http://127.0.0.1:8088/eval.html) | `ops` / `demo-ops` | 管理模式、完整模式 |
+| [服务台问答](http://127.0.0.1:8088/) | `alice` / `demo-alice` 或管理员账号 | 完整模式 |
+
+1. 打开「评测题集」，查看 Q10 的参考答案和目标手册 `login`、`password`。这道题要求同时区分登录失效和密码过期。
+2. 在完整模式下点击「新建评测」，取消全选，只选 Q10 跑 1 轮。核对费用提示后开始，再根据结果决定是否跑完整题集。
+3. 在「评测概览」中查看「全部指标」和「回归」，点击题号复核三组检索结果及引用。进入「历史报告」可对比版本或导出明细。
+
+执行 `./mvnw clean verify` 可运行离线测试。网页题集和报告默认保存在 `data/eval/`，JUnit 评测读取 [cases.json](./spring-ai-rag-eval/src/main/resources/cases.json)。预编译包启动方式、真实评测命令和 5 张页面截图见 [模块 README](./spring-ai-rag-eval/README.md)。
