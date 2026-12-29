@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SSO 问答 · IT 服务台</title>
+  <link rel="stylesheet" href="desk.css">
+  <link rel="icon" href="data:,">
+  <script src="desk.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="brand-icon" data-icon="headset"></span>IT 服务台<span class="divider"></span><span class="sub">SSO 知识库</span></div>
+  <div class="account"><a class="eval-link" href="/eval.html">评测管理</a><span id="env">正在连接</span><button id="switch" title="切换登录账号"><span class="avatar" id="initial">·</span><span id="user">登录账号</span><i data-icon="down"></i></button></div>
+</header>
+<main>
+  <section class="chat" aria-label="知识库问答">
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="检索模式">
+        <button data-mode="basic" aria-pressed="false"><i data-icon="search"></i>基础 RAG</button>
+        <button data-mode="chat" aria-pressed="true"><i data-icon="layers"></i>高级 RAG</button>
+      </div>
+      <button id="reset"><i data-icon="plus"></i>新对话</button>
+    </div>
+    <div class="scroll" id="scroll">
+      <section class="intro" id="intro">
+        <div class="mark">
+          <svg viewBox="0 0 152 92" fill="none" aria-hidden="true">
+            <path stroke="#86c9be" stroke-width="2" stroke-linecap="round" d="M19 47h6m-3-3v6m106-24h9m-4.5-4.5v9M29 18l6 5m90 48 6 4"/>
+            <circle cx="76" cy="45" r="42" fill="#ddf5ef"/>
+            <g stroke="#103d45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M46 50v-9a30 30 0 0 1 60 0v12"/>
+              <rect x="40" y="39" width="13" height="23" rx="6" fill="#38bfa5"/>
+              <rect x="99" y="39" width="13" height="23" rx="6" fill="#38bfa5"/>
+              <path d="M50 37Q50 29 60 29H92Q102 29 102 39V52Q102 64 90 64H74L60 74V64Q50 64 50 53Z" fill="white"/>
+              <path d="M65 42v5m22-5v5m-15 5q4 4 8 0M106 61q0 12-18 12"/><path d="M85 73h5" stroke-width="5"/>
+            </g>
+          </svg>
+        </div>
+        <h1>登录遇到什么问题？</h1>
+        <p id="hint"></p>
+        <div class="examples" id="examples"></div>
+      </section>
+      <div id="messages" aria-live="polite" aria-relevant="additions"></div>
+    </div>
+    <div class="compose">
+      <div id="notice" role="alert" hidden></div>
+      <div id="quick"></div>
+      <form id="ask">
+        <textarea id="question" aria-label="问题" maxlength="300" rows="2" placeholder="描述登录问题，或粘贴页面上的错误码…" required></textarea>
+        <div class="sendline"><span id="guide"></span><span id="count">0 / 300</span>
+          <button id="send" aria-label="发送问题" disabled><i data-icon="up"></i></button>
+        </div>
+      </form>
+      <small>请勿输入密码、验证码或其他敏感信息</small>
+    </div>
+  </section>
+  <aside id="inspect" aria-labelledby="traceTitle">
+    <div class="panelbar">
+      <h2 id="traceTitle"><i data-icon="flow"></i>检索过程</h2>
+      <span id="timing"></span><button id="close" aria-label="返回对话"><i data-icon="close"></i></button>
+    </div>
+    <div id="trace"></div>
+  </aside>
+</main>
+<dialog id="identity">
+  <form id="login">
+    <h2>切换演示账号</h2>
+    <label>账号<select id="who"><option value="alice">alice · 普通员工</option><option value="ops">ops · 管理员</option></select></label>
+    <label>演示密码<input type="password" id="password" required autocomplete="current-password" placeholder="见工程 README"></label>
+    <p id="authError" role="alert"></p>
+    <div class="actions"><button type="button" id="cancel">取消</button><button type="submit" class="primary">登录</button></div>
+  </form>
+</dialog>
+</body>
+</html>

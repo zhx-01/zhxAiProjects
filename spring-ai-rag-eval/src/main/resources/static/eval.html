@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>评测管理 · IT 服务台</title>
+  <link rel="stylesheet" href="eval.css">
+  <script src="eval.js" defer></script>
+</head>
+<body>
+<header><div class="wrap row">
+  <b class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#08796c"/><path d="M8 13v12m6-16v16m6-7 3 3 5-8" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>评测管理</b>
+  <nav><a href="#overview">评测概览</a><a href="#dataset">评测题集</a><a href="#history">历史报告</a></nav>
+  <a class="back" href="/">返回问答 ↗</a><b id="user"></b>
+</div></header>
+<main class="wrap"><div id="status" aria-live="polite"></div><div id="page">正在读取评测记录…</div></main>
+<dialog id="modal" aria-labelledby="heading"></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

@@ -1,0 +1,15 @@
+# 只启动管理页和本地题集、报告接口，无需 Docker 或模型密钥。
+spring:
+  docker:
+    compose:
+      enabled: false
+  ai:
+    model:
+      chat: none
+      embedding: none
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration
+sso:
+  es:
+    enabled: false
