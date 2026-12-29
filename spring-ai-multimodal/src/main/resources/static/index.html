@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SSO 登录排障 · IT 服务台</title>
+<link rel="stylesheet" href="desk.css">
+<script defer src="audio.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#00695d"/><path stroke="white" stroke-width="2" fill="none" d="M7 18v-3a9 9 0 0118 0v5q0 5-8 5M7 16h4v6H9q-2 0-2-2zm18 0h-4v6h2q2 0 2-2z"/></svg>IT 服务台</div>
+  <span class="crumb">／　统一身份认证</span>
+  <span id="identity"></span><button id="reset">＋ 新对话</button>
+</header>
+<main>
+ <section id="desk">
+  <div id="chats" aria-live="polite">
+   <div id="intro">
+    <svg width="146" height="94" viewBox="0 0 146 94" aria-hidden="true">
+     <g transform="rotate(-12 39 50)"><rect x="5" y="26" width="65" height="46" rx="6" fill="#d2e7ff" stroke="#346296" stroke-width="1.5"/><path d="m12 65 16-21 11 12 8-6 15 15" fill="#689ad7"/><circle cx="51" cy="38" r="5" fill="#f9a740"/></g>
+     <g transform="rotate(12 100 47)"><path fill="#fff1dd" stroke="#bb7431" stroke-width="1.5" d="M81 10h34l14 14v57H81z"/><path stroke="#bb7431" d="M115 10v15h14M90 33h27M90 42h27M90 51h17" fill="none"/></g>
+     <rect x="38" y="38" rx="15" width="68" height="44" fill="#007865"/><path stroke="white" stroke-linecap="round" stroke-width="3.5" d="M51 57v6m7-11v16m7-22v28m7-19v10m7-14v18m7-22v26m7-16v6"/>
+    </svg>
+    <h1>登录遇到了什么问题？</h1>
+    <p>发一张报错截图，或用语音说说刚才发生了什么。</p>
+    <div id="examples">
+     <button data-case="0"><b>截图识别</b><span>登录状态已失效</span></button>
+     <button data-case="1"><b>前后对比</b><span>重试后哪里变了？</span></button>
+     <button data-case="2"><b>综合排障</b><span>截图、手册与录音</span></button>
+    </div>
+   </div>
+  </div>
+  <div class="inputArea">
+   <div id="status" role="status"></div>
+   <form id="composer">
+    <div id="attachments"></div>
+    <textarea id="question" aria-label="问题" maxlength="500" rows="2" placeholder="描述异常，或选择附件…"></textarea>
+    <div id="actions">
+     <input hidden type="file" multiple accept="image/png,image/jpeg" id="images">
+     <input hidden type="file" accept=".pdf" id="documents">
+     <input hidden type="file" accept=".wav" id="audio">
+     <button type="button" data-file="images">图片</button>
+     <button type="button" data-file="documents">PDF</button>
+     <button type="button" data-file="audio">音频</button>
+     <button type="button" id="mic">录音</button>
+     <button id="send" type="submit">发送 ↑</button>
+    </div>
+   </form>
+   <small>内容将发送给云端模型。请先遮盖密码、验证码和个人信息。</small>
+  </div>
+ </section>
+ <aside id="details">
+  <div class="title"><h2>排障详情</h2><span id="turn"></span><button id="close">收起</button></div>
+  <div id="detail"></div>
+ </aside>
+</main>
+<dialog id="viewer"><button id="dismiss">关闭</button><img alt="附件预览" id="large"></dialog>
+</body></html>

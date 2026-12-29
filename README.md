@@ -292,3 +292,42 @@ curl -sS -u 'alice:alice-demo' http://127.0.0.1:8080/api/chat \
 3. 在「评测概览」中查看「全部指标」和「回归」，点击题号复核三组检索结果及引用。进入「历史报告」可对比版本或导出明细。
 
 执行 `./mvnw clean verify` 可运行离线测试。网页题集和报告默认保存在 `data/eval/`，JUnit 评测读取 [cases.json](./spring-ai-rag-eval/src/main/resources/cases.json)。预编译包启动方式、真实评测命令和 5 张页面截图见 [模块 README](./spring-ai-rag-eval/README.md)。
+
+### [spring-ai-multimodal](./spring-ai-multimodal/)
+
+第 9 篇用一次 SSO 登录故障演示多模态问答。员工可以把报错截图、PDF 手册、录音和文字放在同一条消息里，追问时还能继续引用本次会话上传的手册。
+
+#### 主要功能
+
+- **截图识别与对比**　预览并按顺序分析最多 3 张 PNG 或 JPEG，用最新截图定位故障。文字、语音与最新截图的错误码不一致时，提示用户核对。
+- **PDF 问答**　按页解析手册，对无文字页调用视觉模型识别。点击引用编号可查看原文和 PDF 页码。
+- **语音交互**　支持上传 WAV、麦克风录音和语音转写。回答朗读使用浏览器的语音合成功能。
+- **检索与追问**　查看改写后的问题、Milvus 和 ES BM25 命中结果、错误码匹配、PDF 片段及重排结果。点击「新对话」清除当前对话记录和临时手册。
+
+#### 技术版本
+
+| 技术 | 版本或模型 |
+| --- | --- |
+| Java / Maven Wrapper 指定的 Maven | 25 / 3.10.0 |
+| Spring Boot / Spring AI | 4.2.1 / 2.1.1 |
+| Milvus / Elasticsearch | 2.6.28 / 9.2.5 |
+| 问题改写与回答 | DeepSeek `deepseek-flash` |
+| 图片理解与扫描页识别 | 百炼 `qwen3-vl-plus` |
+| 语音转写 | 百炼 `qwen3-asr-flash` |
+| 向量检索 | 百炼 `text-embedding-v4`（1024 维） |
+
+#### 本地运行
+
+1. 进入 `spring-ai-multimodal` 目录，使用 JDK 25。在同一终端设置 `DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL`。百炼地址需与已开通模型的工作空间和地域匹配，保留末尾的 `/compatible-mode/v1`。
+2. 启动 Docker，执行 `./mvnw spring-boot:run`。Spring Boot 会调用 Compose 启动 Milvus 和 Elasticsearch。若两项测试服务已在本机 19530 和 9200 端口运行，可改用 `SPRING_DOCKER_COMPOSE_ENABLED=false ./mvnw spring-boot:run` 复用它们。
+3. 看到 `SSO index ready: 6` 后打开 [多模态服务台](http://127.0.0.1:8089/)，用 `alice` / `demo-alice` 登录。前端随应用启动，无需安装 Node.js。
+
+**模型与费用**　仓库源码默认使用云端模型，建库和问答会消耗额度。若页面标有「本地演示」，该实例使用单独配置的模拟模型，仅供体验预设问题。请只上传已获授权的脱敏资料。
+
+#### 页面访问与操作
+
+1. 选择「截图识别」或「前后对比」，查看 [首次登录截图](./spring-ai-multimodal/samples/before.png) 和 [重试截图](./spring-ai-multimodal/samples/after.png)。选择样例只会填充输入区，点击「发送」才会提问。
+2. 点击「新对话」，选择「综合排障」。页面会载入重试截图、[SSO 手册](./spring-ai-multimodal/samples/SSO-guide.pdf) 和 [示例录音](./spring-ai-multimodal/samples/question.wav)。发送后，在「排障详情」核对语音转写和错误码 `SSO-401`，点击回答中的引用编号查看手册第 2 页。
+3. 不再上传附件，直接追问「需要附上密码吗？」。点击「检索过程」查看本轮引用。也可以允许浏览器访问麦克风录音，或上传 30 秒以内的单声道 WAV。
+
+运行 `./mvnw clean verify` 可执行离线测试，无需模型密钥或 Docker。IDEA 配置、上传限制和接口说明见 [模块 README](./spring-ai-multimodal/README.md)。
