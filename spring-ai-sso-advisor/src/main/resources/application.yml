@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: spring-ai-sso-advisor
+  docker:
+    compose:
+      # 本地教学服务可跨应用重启复用，结束练习后用 docker compose stop 停止。
+      lifecycle-management: start-only
+      readiness:
+        timeout: 4m
+  ai:
+    model:
+      chat: deepseek
+      embedding: openai
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+      decision: none
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+      chat:
+        base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+        model: deepseek-flash
+        temperature: 0.1
+        thinking:
+          type: disabled
+    # 用 OpenAI 兼容客户端连接阿里云百炼的向量接口。
+    openai:
+      base-url: ${DASHSCOPE_BASE_URL}
+      api-key: ${DASHSCOPE_API_KEY}
+      embedding:
+        model: text-embedding-v4
+        encoding-format: float
+        dimensions: 1024
+    vectorstore:
+      milvus:
+        client:
+          host: ${MILVUS_HOST:127.0.0.1}
+          port: ${MILVUS_PORT:19530}
+        initialize-schema: true
+        database-name: default
+        collection-name: sso_advisor_demo
+        embedding-dimension: 1024
+        metric-type: COSINE
+        index-type: FLAT
+        index-parameters: '{}'
+    retry:
+      max-attempts: 1
+
+server:
+  address: 127.0.0.1
+  port: ${SERVER_PORT:8087}
+
+# 只在本机演示。关闭后可复现仅向量与错误码检索的对照组。
+sso:
+  es:
+    url: ${SSO_ES_URL:http://127.0.0.1:9200}
+    enabled: ${SSO_BM25_ENABLED:true}

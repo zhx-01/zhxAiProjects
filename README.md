@@ -2,6 +2,52 @@
 
 AI 示例项目集合。各模块的用途、主要功能和技术版本统一记录在本文件中。
 
+### [spring-ai-chat](./spring-ai-prompt/)
+
+通过spring ai对接大模型实现聊天功能
+
+## 环境准备
+
+| 项目 | 版本 | 环境准备 |
+| --- | --- | --- |
+| JDK | 25 | 安装 JDK 25，并将 `JAVA_HOME` 指向该版本。 |
+| Apache Maven | 3.10.0 | 使用项目自带的 Maven Wrapper。 |
+| Spring Boot | 4.2.1 | 由 `pom.xml` 中的 Spring Boot 父 POM 指定。 |
+| Spring AI | 2.1.1 | 由 `pom.xml` 中的 Spring AI BOM 统一管理。 |
+| DeepSeek | `deepseek-flash` | 在 [DeepSeek 开放平台](https://platform.deepseek.com/) 创建 API Key，启动时通过 `DEEPSEEK_API_KEY` 环境变量传入。 |
+
+在项目根目录运行 `./mvnw --version`，确认 Maven 为 3.10.0、Java 为 25。Windows 下使用 `mvnw.cmd`。
+
+设置 `DEEPSEEK_API_KEY` 后，运行 `./mvnw spring-boot:run`。浏览器打开 `http://127.0.0.1:8080/` 即可试用 VPN 报障助手。
+
+执行 `./mvnw clean verify` 可完成编译、集成测试和打包。集成测试使用本地模拟 DeepSeek 服务，可直接运行。
+
+## 项目结构
+
+```text
+spring-ai-chat/
+├── .gitignore
+├── .mvn/
+│   └── wrapper/
+│       └── maven-wrapper.properties   # 锁定 Maven 3.10.0
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+├── README.md
+└── src/
+    ├── main/
+    │   ├── java/com/example/itdesk/
+    │   │   ├── ItDeskApplication.java # Spring Boot 启动类
+    │   │   └── ChatController.java    # 同步聊天与 SSE 接口
+    │   └── resources/
+    │       ├── application.yml        # DeepSeek 和服务配置
+    │       └── static/
+    │           └── index.html         # VPN 报障聊天页
+    └── test/
+        └── java/com/example/itdesk/
+            └── ChatHttpTest.java      # 聊天接口集成测试
+```
+
 ## 模块介绍
 
 ### [spring-ai-prompt](./spring-ai-prompt/)
@@ -150,3 +196,48 @@ curl -sS -u 'alice:alice-demo' http://127.0.0.1:8080/api/chat \
 1. 在「上传手册」中选择配套的 [vpn-handbook.md](./spring-ai-rag-demo/src/main/resources/kb/vpn-handbook.md)，保留默认资料来源 `itdesk`，点击「上传并索引」。如果演示模式已预载手册，可直接提问。
 2. 点击「认证失败怎么排查」填入示例问题，或输入自己的问题。选择「同步」或「流式 SSE」，再点击「查看解答」。
 3. 点击回答中的 `[S1]` 等编号，在「引用来源」查看手册原文和相似度。可用「手册是否规定回退版本」试验资料不足时的提示。
+
+### [spring-ai-sso-advisor](./spring-ai-sso-advisor/)
+
+以虚构的 SSO 服务台手册为例，演示如何对比基础与高级 RAG，并在页面上追踪 Spring AI Advisor 调用链。
+
+#### 主要功能
+
+- **问答对照**：同一句问题可切换基础检索和高级检索。高级 RAG 支持多轮追问，页面可开启新对话。
+- **检索过程**：展示查询改写与扩展、Milvus 向量命中、Elasticsearch BM25、错误码匹配、RRF 融合和重排序结果。点击来源编号可查看引用原文。
+- **权限与 Advisor 观测**：使用员工和管理员演示账号比较可见资料，查看 Advisor 执行顺序和总耗时。
+
+#### 技术版本
+
+| 技术 | 版本或模型 |
+| --- | --- |
+| Java | 25 |
+| Spring Boot | 4.2.1 |
+| Spring AI | 2.1.1 |
+| Spring Security | 7.2.1（由 Spring Boot 管理） |
+| Apache Maven | 3.10.0（由 Maven Wrapper 指定） |
+| Milvus | 2.6.28（配套 Compose） |
+| Elasticsearch | 9.2.5（配套 Compose） |
+| 生成模型 | DeepSeek `deepseek-flash` |
+| 向量模型 | 阿里云百炼 `text-embedding-v4`（1024 维） |
+
+#### 本地运行
+
+1. 在模块目录执行 `docker compose up -d --wait` 启动 Milvus 和 Elasticsearch。如果已启动上一篇的 Milvus，只需执行 `docker compose up -d --wait elasticsearch`。
+   也可让 Spring Boot 自动调用 Compose。请先启动 Docker 引擎，将工作目录设为包含 `compose.yaml` 的模块目录。退出应用后容器继续运行，结束练习时执行 `docker compose stop`。
+2. 在当前终端或 IDEA 运行配置里设置 `DEEPSEEK_API_KEY`、`DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL`。百炼地址需与密钥地域一致，包含 `/compatible-mode/v1`。
+3. 使用 JDK 25 运行 `./mvnw spring-boot:run`，或在 IDEA 中启动 `SsoApplication`。应用会调用百炼为六篇手册生成向量，云端调用会消耗额度。网页随应用启动，无需安装 Python 或 Node.js。可选的固定数据测试见 [模块 README](./spring-ai-sso-advisor/README.md)。
+
+#### 页面访问与操作
+
+启动日志出现 `SSO index ready: 6` 后，打开 [SSO 问答工作台](http://127.0.0.1:8087/)。页面由 Spring Boot 提供，首次访问使用 HTTP Basic 登录。
+
+| 身份 | 演示账号 | 演示密码 |
+| --- | --- | --- |
+| 普通员工 | `alice` | `demo-alice` |
+| 管理员 | `ops` | `demo-ops` |
+
+1. 用员工账号登录，选择「高级 RAG」，点击「SSO 登录过期」，依次追问「提示登录状态已失效。」「那需要重置密码吗？」
+2. 在第三轮回答下点击「用基础 RAG 再问」。分别打开两条回答的「检索过程」，对比高级模式补全的查询和基础模式使用的原话，点击来源编号核对手册原文。
+3. 切回「高级 RAG」，追问「重新登录还是不行，提示 SSO-401。」查看 ES BM25 和错误码匹配结果，核对重排后的手册和最终引用。
+4. 用右上角头像切换账号，分别询问「管理员如何核对 SSO-900？」观察权限差异。点击「新对话」可清空当前账号的历史。
