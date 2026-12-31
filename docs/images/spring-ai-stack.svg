@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="373" height="20" viewBox="0 0 373 20" role="img" aria-label="Spring Boot 4.2.1 · Spring AI 2.1.1 · JDK 25 · Maven 3.10.0" font-family="Verdana,Arial,sans-serif" font-size="11" text-anchor="middle" fill="white">
+  <g transform="translate(0 0)">
+    <rect width="113" height="20" rx="3" fill="#484e54"/>
+    <path fill="#43861c" d="M74 0h36q3 0 3 3v14q0 3-3 3h-36Z"/>
+    <text x="37" y="14">Spring Boot</text><text x="93.5" y="14">4.2.1</text>
+  </g>
+  <g transform="translate(117 0)">
+    <rect width="96" height="20" rx="3" fill="#484e54"/>
+    <path fill="#097eb2" d="M57 0h36q3 0 3 3v14q0 3-3 3h-36Z"/>
+    <text x="28.5" y="14">Spring AI</text><text x="76.5" y="14">2.1.1</text>
+  </g>
+  <g transform="translate(217 0)">
+    <rect width="59" height="20" rx="3" fill="#484e54"/>
+    <path fill="#43861c" d="M33 0h23q3 0 3 3v14q0 3-3 3h-23Z"/>
+    <text x="16.5" y="14">JDK</text><text x="46" y="14">25</text>
+  </g>
+  <g transform="translate(280 0)">
+    <rect width="93" height="20" rx="3" fill="#484e54"/>
+    <path fill="#b64a21" d="M46 0h44q3 0 3 3v14q0 3-3 3h-44Z"/>
+    <text x="23" y="14">Maven</text><text x="69.5" y="14">3.10.0</text>
+  </g>
+</svg>

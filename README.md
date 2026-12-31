@@ -1,54 +1,58 @@
-# zhx-ai-projects
+<p align="center">
+  <img src="./docs/images/spring-ai-desk.svg" width="88" height="88" alt="Spring AI 服务台">
+</p>
 
-AI 示例项目集合。各模块的用途、主要功能和技术版本统一记录在本文件中。
+<h1 align="center">Spring AI 实战系列 · 企业 IT 服务台</h1>
 
-### [spring-ai-chat](./spring-ai-prompt/)
+<p align="center">
+  <a href="#文章与模块">文章与模块</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#模块介绍">模块介绍</a>
+</p>
 
-通过spring ai对接大模型实现聊天功能
+<p align="center">以 VPN 报障和单点登录排障为例，每篇文章配套一个可独立运行的 Maven 工程。</p>
 
-## 环境准备
+<p align="center">
+  <img src="./docs/images/spring-ai-stack.svg" alt="Spring Boot 4.2.1 · Spring AI 2.1.1 · JDK 25 · Maven 3.10.0">
+  <img src="./docs/images/spring-ai-data.svg" alt="MySQL 8.4 · Redis 7.4 · Milvus 2.6.28 · Elasticsearch 9.2.5">
+</p>
 
-| 项目 | 版本 | 环境准备 |
-| --- | --- | --- |
-| JDK | 25 | 安装 JDK 25，并将 `JAVA_HOME` 指向该版本。 |
-| Apache Maven | 3.10.0 | 使用项目自带的 Maven Wrapper。 |
-| Spring Boot | 4.2.1 | 由 `pom.xml` 中的 Spring Boot 父 POM 指定。 |
-| Spring AI | 2.1.1 | 由 `pom.xml` 中的 Spring AI BOM 统一管理。 |
-| DeepSeek | `deepseek-flash` | 在 [DeepSeek 开放平台](https://platform.deepseek.com/) 创建 API Key，启动时通过 `DEEPSEEK_API_KEY` 环境变量传入。 |
+## 文章与模块
 
-在项目根目录运行 `./mvnw --version`，确认 Maven 为 3.10.0、Java 为 25。Windows 下使用 `mvnw.cmd`。
+点击文章主题查看本页的运行说明，点击模块名进入源码目录。
 
-设置 `DEEPSEEK_API_KEY` 后，运行 `./mvnw spring-boot:run`。浏览器打开 `http://127.0.0.1:8080/` 即可试用 VPN 报障助手。
+| 篇次 | 文章主题 | 模块源码 | 主要功能 |
+| :---: | --- | --- | --- |
+| 01 | [从零搭建第一个 AI 聊天功能](#spring-ai-chat) | [spring-ai-chat](./spring-ai-chat/) | 用 DeepSeek 回答 VPN 问题，支持同步和 SSE 流式回复。 |
+| 02 | [Prompt 工程与系统人设](#spring-ai-prompt) | [spring-ai-prompt](./spring-ai-prompt/) | 切换三种客服角色，对比零样本和单样本提示词。 |
+| 03 | [Tool 工具调用实战](#spring-ai-tool-calling) | [spring-ai-tool-calling](./spring-ai-tool-calling/) | 查工单和人工支持时间，核对草稿后确认建单。 |
+| 04 | [结构化输出与 JSON 解析](#spring-ai-structured-output) | [spring-ai-structured-output](./spring-ai-structured-output/) | 将报障描述转为 Java 工单对象，校验并提示缺失字段。 |
+| 05 | [对话记忆与会话管理](#spring-ai-session-memory) | [spring-ai-session-memory](./spring-ai-session-memory/) | 多轮补全工单，按用户保存对话并恢复历史。 |
+| 06 | [RAG 检索增强生成](#spring-ai-rag-demo) | [spring-ai-rag-demo](./spring-ai-rag-demo/) | 上传 Markdown 手册，流式回答并展示引用原文。 |
+| 07 | [高级检索与 Advisor 管道](#spring-ai-sso-advisor) | [spring-ai-sso-advisor](./spring-ai-sso-advisor/) | 对比基础与高级 RAG，查看查询改写、混合检索和重排。 |
+| 08 | [AI 应用评测与回归测试](#spring-ai-rag-eval) | [spring-ai-rag-eval](./spring-ai-rag-eval/) | 用 10 道题对比三组配置，通过 16 项指标定位回归问题。 |
+| 09 | [从图片理解到多模态问答](#spring-ai-multimodal) | [spring-ai-multimodal](./spring-ai-multimodal/) | 对比截图、转写录音，结合 PDF 回答并标注页码。 |
 
-执行 `./mvnw clean verify` 可完成编译、集成测试和打包。集成测试使用本地模拟 DeepSeek 服务，可直接运行。
+## 快速开始
 
-## 项目结构
+从第 1 篇开始只需 JDK 25 和 [DeepSeek API Key](https://platform.deepseek.com/)。在终端或 IDEA 运行配置中设置 `DEEPSEEK_API_KEY`，再从仓库根目录执行以下命令。
 
-```text
-spring-ai-chat/
-├── .gitignore
-├── .mvn/
-│   └── wrapper/
-│       └── maven-wrapper.properties   # 锁定 Maven 3.10.0
-├── mvnw
-├── mvnw.cmd
-├── pom.xml
-├── README.md
-└── src/
-    ├── main/
-    │   ├── java/com/example/itdesk/
-    │   │   ├── ItDeskApplication.java # Spring Boot 启动类
-    │   │   └── ChatController.java    # 同步聊天与 SSE 接口
-    │   └── resources/
-    │       ├── application.yml        # DeepSeek 和服务配置
-    │       └── static/
-    │           └── index.html         # VPN 报障聊天页
-    └── test/
-        └── java/com/example/itdesk/
-            └── ChatHttpTest.java      # 聊天接口集成测试
+```bash
+cd spring-ai-chat
+./mvnw spring-boot:run
 ```
 
+启动后打开 [VPN 报障助手](http://127.0.0.1:8080/)，点击「发送」查看排查建议。Windows 下用 `mvnw.cmd` 替代 `./mvnw`。
+
+第 1 至 5 篇默认共用 `8080` 端口，切换模块前请先停止上一个应用。第 6 至 9 篇分别使用 `8086`、`8087`、`8088` 和 `8089`。各模块所需的数据库、模型和演示账号见下方说明。
+
 ## 模块介绍
+
+### [spring-ai-chat](./spring-ai-chat/)
+
+使用 Spring AI 的 `ChatClient` 调用 DeepSeek `deepseek-flash`。同步接口 `POST /api/chat` 返回完整回答，流式接口 `POST /api/chat/stream` 通过 SSE 逐段返回排查建议。
+
+按[快速开始](#快速开始)运行。进入模块目录执行 `./mvnw clean verify` 可使用本地模拟模型完成集成测试和打包。环境配置与项目结构见 [模块 README](./spring-ai-chat/README.md)。
 
 ### [spring-ai-prompt](./spring-ai-prompt/)
 
